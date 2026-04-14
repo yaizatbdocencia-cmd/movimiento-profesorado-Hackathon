@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Rotación - Jornada de Mentoría</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary: #3b82f6;
+            --secondary: #6366f1;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f0f4f8; 
+            overflow-x: hidden;
+        }
+
+        /* Fondo Animado */
+        .area {
+            background: #f0f4f8;  
+            background: -webkit-linear-gradient(to left, #8f94fb, #4e54c8);  
+            width: 100%;
+            height:100vh;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -1;
+        }
+
+        .circles {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+        }
+
+        .circles li {
+            position: absolute;
+            display: block;
+            list-style: none;
+            width: 20px; height: 20px;
+            background: rgba(59, 130, 246, 0.1);
+            animation: animate 25s linear infinite;
+            bottom: -150px;
+            border-radius: 50%;
+        }
+
+        @keyframes animate {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
+        }
+
+        /* Cubo 3D en Movimiento */
+        .cube-container {
+            width: 60px; height: 60px;
+            perspective: 1000px;
+        }
+
+        .cube {
+            width: 100%; height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 10s infinite linear;
+        }
+
+        .face {
+            position: absolute;
+            width: 60px; height: 60px;
+            background: rgba(59, 130, 246, 0.8);
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .front  { transform: translateZ(30px); }
+        .back   { transform: rotateY(180deg) translateZ(30px); }
+        .right  { transform: rotateY(90deg) translateZ(30px); }
+        .left   { transform: rotateY(-90deg) translateZ(30px); }
+        .top    { transform: rotateX(90deg) translateZ(30px); }
+        .bottom { transform: rotateX(-90deg) translateZ(30px); }
+
+        @keyframes rotateCube {
+            from { transform: rotateX(0deg) rotateY(0deg); }
+            to { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        .scroll-custom::-webkit-scrollbar { width: 6px; }
+        .scroll-custom::-webkit-scrollbar-track { background: #f1f5f9; }
+        .scroll-custom::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .table-container {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 768px) {
+            .hide-mobile { display: none; }
+            .text-responsive { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body class="p-3 md:p-8">
+
+    <!-- Fondo con partículas -->
+    <div class="area">
+        <ul class="circles">
+            <li style="left: 25%; width: 80px; height: 80px; animation-delay: 0s;"></li>
+            <li style="left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s;"></li>
+            <li style="left: 70%; width: 20px; height: 20px; animation-delay: 4s;"></li>
+            <li style="left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s;"></li>
+            <li style="left: 65%; width: 20px; height: 20px; animation-delay: 0s;"></li>
+        </ul>
+    </div>
+
+    <div class="max-w-[1600px] mx-auto relative z-10">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4 bg-white/90 backdrop-blur-md p-6 rounded-3xl shadow-xl border border-white/50">
+            <div class="flex items-center gap-4">
+                <div class="cube-container hide-mobile">
+                    <div class="cube">
+                        <div class="face front">MESA</div>
+                        <div class="face back">MESA</div>
+                        <div class="face right">MESA</div>
+                        <div class="face left">MESA</div>
+                        <div class="face top">ROTA</div>
+                        <div class="face bottom">ROTA</div>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">Rotación del Profesorado Mentor/a</h1>
+                    <p class="text-blue-600 font-medium flex items-center gap-2">
+                        <i class="fas fa-volume-up animate-pulse"></i> 
+                        Aviso de cambio mediante señal auditiva
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <div class="text-right">
+                    <p id="current-time" class="text-2xl font-mono font-bold text-slate-700">00:00:00</p>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400">Hora de la sesión</p>
+                </div>
+                <div class="h-10 w-10 bg-blue-600 rounded-full flex items-center justify-center text-white shadow-lg">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+            
+            <!-- Columna Izquierda -->
+            <div class="xl:col-span-1 space-y-6">
+                
+                <!-- Card: Rol del Profesorado Mentor/a -->
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-800 text-white p-6 rounded-3xl shadow-lg relative overflow-hidden group">
+                    <div class="relative z-10">
+                        <h2 class="text-xl font-bold mb-5 flex items-center gap-2">
+                            <i class="fas fa-id-badge"></i> Rol del Profesorado Mentor/a
+                        </h2>
+                        <ul class="space-y-4">
+                            <li class="flex gap-4 items-center bg-white/10 p-3 rounded-2xl hover:bg-white/20 transition-all">
+                                <span class="text-2xl">💡</span>
+                                <p class="font-medium text-sm">Guiar, no dirigir</p>
+                            </li>
+                            <li class="flex gap-4 items-center bg-white/10 p-3 rounded-2xl hover:bg-white/20 transition-all">
+                                <span class="text-2xl">❓</span>
+                                <p class="font-medium text-sm">Preguntas que inviten a pensar</p>
+                            </li>
+                            <li class="flex gap-4 items-center bg-white/10 p-3 rounded-2xl hover:bg-white/20 transition-all">
+                                <span class="text-2xl">🔍</span>
+                                <p class="font-medium text-sm">Detectar bloqueos en los equipos</p>
+                            </li>
+                            <li class="flex gap-4 items-center bg-white/10 p-3 rounded-2xl hover:bg-white/20 transition-all">
+                                <span class="text-2xl">🚀</span>
+                                <p class="font-medium text-sm">Impulsar creatividad y soluciones</p>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card: Grupos -->
+                <div class="bg-white/80 backdrop-blur-md p-6 rounded-3xl shadow-sm border border-white">
+                    <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fas fa-users text-blue-600"></i> Integrantes de los Equipos
+                    </h2>
+                    <div class="space-y-2 text-xs h-[450px] overflow-y-auto scroll-custom pr-2">
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G1:</span> Susi, Ylenia, Elena</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G2:</span> Patricia, Virginia, Juana</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G3:</span> María (1), María (2), Raquel</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G4:</span> Montse, Lidia, Warkidea</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G5:</span> Paula M., Paula B., Eduviguis</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G6:</span> Esther, Laura C., Candelaria</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G7:</span> Mª Candelaria, Mª del Pino</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G8:</span> Francisco J., Damián</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G9:</span> Alberto, Agustín Juan</div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-100 shadow-sm"><span class="font-bold text-blue-600">G10:</span> Carmelo P., Juan</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Tabla -->
+            <div class="xl:col-span-3">
+                <div class="bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-white overflow-hidden">
+                    <div class="bg-slate-800 p-5 text-white flex justify-between items-center">
+                        <h2 class="font-bold flex items-center gap-2">
+                            <i class="fas fa-sync-alt animate-spin-slow"></i> Panel General de Rotación
+                        </h2>
+                        <div class="flex gap-2">
+                            <span class="text-[10px] bg-white/10 px-3 py-1 rounded-full border border-white/20">Dinámica: Circular Horaria</span>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto table-container">
+                        <table class="w-full text-center text-[11px] md:text-sm">
+                            <thead class="bg-slate-100 text-slate-500 font-bold uppercase tracking-tighter">
+                                <tr>
+                                    <th class="p-4 w-12">T</th>
+                                    <th class="p-4 w-32">Horario</th>
+                                    <th class="p-4 bg-blue-600 text-white">M1</th>
+                                    <th class="p-4">M2</th>
+                                    <th class="p-4 bg-blue-600 text-white">M3</th>
+                                    <th class="p-4">M4</th>
+                                    <th class="p-4 bg-blue-600 text-white">M5</th>
+                                    <th class="p-4">M6</th>
+                                    <th class="p-4 bg-blue-600 text-white">M7</th>
+                                    <th class="p-4">M8</th>
+                                    <th class="p-4 bg-blue-600 text-white">M9</th>
+                                    <th class="p-4">M10</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-bold text-slate-700">
+                                <!-- Filas de Turnos -->
+                                <tr class="hover:bg-blue-50 transition-colors">
+                                    <td class="p-4 bg-slate-50">1</td>
+                                    <td class="p-4 text-blue-600">10:55 - 11:25</td>
+                                    <td class="p-4 bg-blue-50">G1</td><td class="p-4">G2</td><td class="p-4 bg-blue-50">G3</td><td class="p-4">G4</td><td class="p-4 bg-blue-50">G5</td><td class="p-4">G6</td><td class="p-4 bg-blue-50">G7</td><td class="p-4">G8</td><td class="p-4 bg-blue-50">G9</td><td class="p-4">G10</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors bg-slate-50/50">
+                                    <td class="p-4 bg-slate-50">2</td>
+                                    <td class="p-4 text-blue-600">11:25 - 12:00</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G10</td><td class="p-4">G1</td><td class="p-4 bg-blue-50">G2</td><td class="p-4">G3</td><td class="p-4 bg-blue-50">G4</td><td class="p-4">G5</td><td class="p-4 bg-blue-50">G6</td><td class="p-4">G7</td><td class="p-4 bg-blue-50">G8</td><td class="p-4">G9</td>
+                                </tr>
+                                <tr class="bg-amber-100/50">
+                                    <td colspan="12" class="p-2 text-center text-amber-800 text-[10px] font-black tracking-widest uppercase italic">
+                                        ☕ DESCANSO Y CAFÉ (12:00 - 12:20)
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors">
+                                    <td class="p-4 bg-slate-50">3</td>
+                                    <td class="p-4 text-blue-600">12:20 - 12:55</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G9</td><td class="p-4">G10</td><td class="p-4 bg-blue-50">G1</td><td class="p-4">G2</td><td class="p-4 bg-blue-50">G3</td><td class="p-4">G4</td><td class="p-4 bg-blue-50">G5</td><td class="p-4">G6</td><td class="p-4 bg-blue-50">G7</td><td class="p-4">G8</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors bg-slate-50/50">
+                                    <td class="p-4 bg-slate-50">4</td>
+                                    <td class="p-4 text-blue-600">12:55 - 13:30</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G8</td><td class="p-4">G9</td><td class="p-4 bg-blue-50">G10</td><td class="p-4">G1</td><td class="p-4 bg-blue-50">G2</td><td class="p-4">G3</td><td class="p-4 bg-blue-50">G4</td><td class="p-4">G5</td><td class="p-4 bg-blue-50">G6</td><td class="p-4">G7</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors">
+                                    <td class="p-4 bg-slate-50">5</td>
+                                    <td class="p-4 text-blue-600">13:30 - 14:00</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G7</td><td class="p-4">G8</td><td class="p-4 bg-blue-50">G9</td><td class="p-4">G10</td><td class="p-4 bg-blue-50">G1</td><td class="p-4">G2</td><td class="p-4 bg-blue-50">G3</td><td class="p-4">G4</td><td class="p-4 bg-blue-50">G5</td><td class="p-4">G6</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors bg-slate-50/50">
+                                    <td class="p-4 bg-slate-50">6</td>
+                                    <td class="p-4 text-blue-600">14:00 - 14:30</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G6</td><td class="p-4">G7</td><td class="p-4 bg-blue-50">G8</td><td class="p-4">G9</td><td class="p-4 bg-blue-50">G10</td><td class="p-4">G1</td><td class="p-4 bg-blue-50">G2</td><td class="p-4">G3</td><td class="p-4 bg-blue-50">G4</td><td class="p-4">G5</td>
+                                </tr>
+                                <tr class="bg-amber-100/50">
+                                    <td colspan="12" class="p-2 text-center text-amber-800 text-[10px] font-black tracking-widest uppercase italic">
+                                        🍴 PAUSA PARA ALMUERZO (14:30 - 15:30)
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors">
+                                    <td class="p-4 bg-slate-50">7</td>
+                                    <td class="p-4 text-blue-600">15:30 - 16:00</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G5</td><td class="p-4">G6</td><td class="p-4 bg-blue-50">G7</td><td class="p-4">G8</td><td class="p-4 bg-blue-50">G9</td><td class="p-4">G10</td><td class="p-4 bg-blue-50">G1</td><td class="p-4">G2</td><td class="p-4 bg-blue-50">G3</td><td class="p-4">G4</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors bg-slate-50/50">
+                                    <td class="p-4 bg-slate-50">8</td>
+                                    <td class="p-4 text-blue-600">16:00 - 16:30</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G4</td><td class="p-4">G5</td><td class="p-4 bg-blue-50">G6</td><td class="p-4">G7</td><td class="p-4 bg-blue-50">G8</td><td class="p-4">G9</td><td class="p-4 bg-blue-50">G10</td><td class="p-4">G1</td><td class="p-4 bg-blue-50">G2</td><td class="p-4">G3</td>
+                                </tr>
+                                <tr class="hover:bg-blue-50 transition-colors">
+                                    <td class="p-4 bg-slate-50">9</td>
+                                    <td class="p-4 text-blue-600">16:30 - 17:00</td>
+                                    <td class="p-4 bg-blue-50 text-indigo-600">G3</td><td class="p-4">G4</td><td class="p-4 bg-blue-50">G5</td><td class="p-4">G6</td><td class="p-4 bg-blue-50">G7</td><td class="p-4">G8</td><td class="p-4 bg-blue-50">G9</td><td class="p-4">G10</td><td class="p-4 bg-blue-50">G1</td><td class="p-4">G2</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer Tips -->
+                <div class="mt-6 flex flex-col md:flex-row gap-4">
+                    <div class="flex-1 bg-white/60 p-4 rounded-2xl flex items-center gap-4 border border-white">
+                        <i class="fas fa-bell text-blue-600 text-xl animate-bounce"></i>
+                        <p class="text-xs text-slate-600 font-medium leading-tight">
+                            <span class="font-bold text-slate-800">Señal Auditiva:</span> Se escuchará un timbre 2 minutos antes de cada rotación para preparar el cambio de mesa.
+                        </p>
+                    </div>
+                    <div class="flex-1 bg-white/60 p-4 rounded-2xl flex items-center gap-4 border border-white">
+                        <i class="fas fa-mobile-alt text-indigo-600 text-xl"></i>
+                        <p class="text-xs text-slate-600 font-medium leading-tight">
+                            <span class="font-bold text-slate-800">Vista Móvil:</span> Desliza la tabla hacia la izquierda para ver todas las mesas si estás en un dispositivo pequeño.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('es-ES', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit', 
+                hour12: false 
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
